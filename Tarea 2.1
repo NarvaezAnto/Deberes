@@ -1,0 +1,114 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <limits>
+
+using namespace std;
+
+int main() {
+    // Definición de variables técnicas
+    int opc_menu;
+    string user_nombre, user_facultad;
+    int user_edad;
+    float user_promedio;
+    bool activo = true;
+
+    while (activo) {
+        // Limpiar pantalla (Funciona en Windows)
+        system("cls"); 
+
+        cout << "-----------------------------------------" << endl;
+        cout << "         GESTION ACADEMICA - FISEI       " << endl;
+        cout << "-----------------------------------------" << endl;
+        cout << " [1] Matricular nuevo estudiante" << endl;
+        cout << " [2] Consultar base de datos (Simulado)" << endl;
+        cout << " [3] Finalizar sesion" << endl;
+        cout << "\n>> Seleccione una accion: ";
+        cin >> opc_menu;
+
+        // Validar que la entrada del menú sea un número
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
+
+        switch (opc_menu) {
+            case 1: {
+                cout << "\n>>> INGRESO DE DATOS" << endl;
+                cout << "Nombre Completo: ";
+                cin.ignore(); // Limpiar el buffer
+                getline(cin, user_nombre);
+
+                // Validación de edad
+                do {
+                    cout << "Edad (Rango 17-90): ";
+                    cin >> user_edad;
+                    if (user_edad < 17 || user_edad > 90) {
+                        cout << "!! Edad no permitida para el registro." << endl;
+                    }
+                } while (user_edad < 17 || user_edad > 90);
+
+                cout << "Carrera / Facultad: ";
+                cin.ignore();
+                getline(cin, user_facultad);
+
+                // Validación de promedio
+                do {
+                    cout << "Promedio Academico (0.0 - 10.0): ";
+                    cin >> user_promedio;
+                    if (user_promedio < 0 || user_promedio > 10) {
+                        cout << "!! Error: Escala de calificacion invalida." << endl;
+                    }
+                } while (user_promedio < 0 || user_promedio > 10);
+
+                // --- BLOQUE DE PERSISTENCIA (Lo que pide la tarea) ---
+                ofstream archivo;
+                archivo.open("estudiantes.txt", ios::app); // Abrir en modo append
+
+                if (archivo.is_open()) {
+                    archivo << user_nombre << " | " 
+                            << user_edad << " | " 
+                            << user_facultad << " | " 
+                            << user_promedio << endl;
+                    
+                    archivo.close(); // Siempre cerrar el archivo
+                    cout << "\n>> Status: Informacion guardada en 'estudiantes.txt'." << endl;
+                } else {
+                    cout << "\n!! Error critico: No se pudo acceder al archivo." << endl;
+                }
+
+                cout << "Presione [Enter] para continuar...";
+                cin.ignore();
+                cin.get();
+                break;
+            }
+
+            case 2:
+                cout << "\n              REGISTROS ACTUALES      " << endl;
+                cout << "---------------------------------------" << endl;
+                cout << "ESTUDIANTE: " << user_nombre << endl;
+                cout << "EDAD:       " << user_edad << " años" << endl;
+                cout << "CARRERA:    " << user_facultad << endl;
+                cout << "PROMEDIO:   " << user_promedio << endl;
+                cout << "---------------------------------------" << endl;
+                cout << "Presione una tecla para volver...";
+                cin.ignore();
+                cin.get();
+                break;
+
+            case 3:
+                cout << "\n>> Cerrando sistema de persistencia..." << endl;
+                cout << ">> ¡Mucho exito en tus proyectos!" << endl;
+                activo = false;
+                break;
+
+            default:
+                cout << "!! Comando no reconocido. Reintente." << endl;
+                system("pause");
+                break;
+        }
+    }
+
+    return 0;
+}
