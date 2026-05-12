@@ -1,0 +1,92 @@
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.Scanner;
+
+public class RegistroEstudiantes {
+
+    public static void main(String[] args) {
+        Scanner leer = new Scanner(System.in);
+        
+        // Inicializamos con valores vacíos para evitar el error de "not initialized"
+        int opcMenu;
+        String userNombre = ""; 
+        String userFacultad = "";
+        int userEdad = 0;
+        double userPromedio = 0.0;
+        boolean activo = true;
+
+        while (activo) {
+            System.out.println("\n-----------------------------------------");
+            System.out.println("         GESTIÓN ACADÉMICA - FISEI       ");
+            System.out.println("-----------------------------------------");
+            System.out.println(" [1] Matricular nuevo estudiante");
+            System.out.println(" [2] Consultar base de datos (Simulado)");
+            System.out.println(" [3] Finalizar sesión");
+            System.out.print("\n>> Seleccione una acción: ");
+            
+            if (!leer.hasNextInt()) {
+                System.out.println("!! Ingrese un número válido.");
+                leer.next();
+                continue;
+            }
+            opcMenu = leer.nextInt();
+            leer.nextLine(); 
+
+            switch (opcMenu) {
+                case 1:
+                    System.out.print("Nombre Completo: ");
+                    userNombre = leer.nextLine();
+
+                    do {
+                        System.out.print("Edad (17-90): ");
+                        while (!leer.hasNextInt()) {
+                            System.out.println("!! Use números.");
+                            leer.next();
+                        }
+                        userEdad = leer.nextInt();
+                    } while (userEdad < 17 || userEdad > 90);
+
+                    leer.nextLine(); 
+                    System.out.print("Carrera / Facultad: ");
+                    userFacultad = leer.nextLine();
+
+                    do {
+                        System.out.print("Promedio (0.0-10.0): ");
+                        while (!leer.hasNextDouble()) {
+                            System.out.println("!! Use decimales.");
+                            leer.next();
+                        }
+                        userPromedio = leer.nextDouble();
+                    } while (userPromedio < 0 || userPromedio > 10);
+
+                    // Persistencia
+                    try (FileWriter fw = new FileWriter("estudiantes.txt", true);
+                         PrintWriter pw = new PrintWriter(fw)) {
+                        pw.println(userNombre + " | " + userEdad + " | " + userFacultad + " | " + userPromedio);
+                        System.out.println("\n>> Éxito: Guardado en 'estudiantes.txt'.");
+                    } catch (IOException e) {
+                        System.out.println("!! Error con el archivo.");
+                    }
+                    break;
+
+                case 2:
+                    System.out.println("\n--- REGISTROS ACTUALES ---");
+                    System.out.println("ESTUDIANTE: " + userNombre);
+                    System.out.println("CARRERA:    " + userFacultad);
+                    System.out.println("PROMEDIO:   " + userPromedio);
+                    System.out.println("--------------------------");
+                    break;
+
+                case 3:
+                    System.out.println("Finalizando sesión...");
+                    activo = false;
+                    break;
+
+                default:
+                    System.out.println("Opción no válida.");
+            }
+        }
+        leer.close();
+    }
+}
